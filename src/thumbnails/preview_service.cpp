@@ -265,6 +265,7 @@ luciole::PreviewService::PreviewService(ThumbnailService& thumbnails) : m_state(
   m_state->metadata.setChangedCallback([weak] {
     if (const auto state = weak.lock(); state && state->alive && state->view.entry) {
       state->view.metadata = state->metadata.fields();
+      state->view.metadataPending = state->metadata.busy();
       state->notify();
     }
   });
@@ -370,6 +371,7 @@ void luciole::PreviewService::show(
   state.view.entry = *entry;
   state.metadata.show(*entry, options, state.timeFormat);
   state.view.metadata = state.metadata.fields();
+  state.view.metadataPending = state.metadata.busy();
   // Folder contents are calculated once per selection: a new selection supersedes the running walk, while the same
   // folder keeps its totals across preview size changes.
   if (state.folderTotals && countsFolderTotals(*entry)) {
