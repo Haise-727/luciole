@@ -318,7 +318,7 @@ void FilePreviewView::sync(
     }
   } else {
     metadata.insert(metadata.end(), snapshot.metadata.begin(), snapshot.metadata.end());
-    if (entry && media) {
+    if (media) {
       m_settledProbe = snapshot.metadata;
     }
   }
