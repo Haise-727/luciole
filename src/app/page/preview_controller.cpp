@@ -31,6 +31,31 @@ PreviewController::PreviewController(
     : m_page(page), m_preview(preview), m_thumbnails(thumbnails), m_icons(icons), m_renderer(renderer),
       m_applications(applications) {}
 
+luciole::BrowserController* PreviewController::hoveredBrowser() const {
+  if (!m_hoveredColumn) {
+    return &m_page.browser();
+  }
+  return m_column ? m_column(*m_hoveredColumn) : nullptr;
+}
+
+void PreviewController::setHovered(std::optional<luciole::EntryId> id, std::optional<std::uint64_t> column) {
+  m_hovered = id;
+  m_hoveredColumn = column;
+  const auto* browser = id ? hoveredBrowser() : nullptr;
+  const auto* entry = browser ? browser->model().entry(*id) : nullptr;
+  m_hoveredLocation = entry ? std::optional(entry->location()) : std::nullopt;
+}
+
+std::string PreviewController::typeLabel(const luciole::DirectoryEntry& entry) const {
+  for (const auto* browser : {m_hovered ? hoveredBrowser() : nullptr, &m_page.browser()}) {
+    const auto* found = browser ? browser->model().entry(entry.id) : nullptr;
+    if (found && found->location() == entry.location()) {
+      return std::string(browser->model().typeLabel(entry.id));
+    }
+  }
+  return {};
+}
+
 void PreviewController::sync() {
   auto* surface = m_page.popupSurface();
   const bool quick = m_quickPreview && surface;
@@ -41,6 +66,14 @@ void PreviewController::sync() {
   auto& model = m_page.browser().model();
   const auto selected = model.selectedIds();
   const auto* item = selected.size() == 1 && model.selectionAvailable() ? model.entry(selected.front()) : nullptr;
+  // While a menu or dialog is open the pane keeps showing the selection, so it never fights the menu's target.
+  if (m_follow && m_page.activePopup().kind() == ActivePopup::Kind::None && m_hovered) {
+    auto* browser = hoveredBrowser();
+    const auto* hovered = browser ? browser->model().entry(*m_hovered) : nullptr;
+    if (hovered && hovered->location() == m_hoveredLocation) {
+      item = hovered;
+    }
+  }
   // A Recent item previews the file it stands for.
   const auto file = item && item->recentTarget() ? std::optional(item->atRecentTarget()) : std::nullopt;
   const auto* entry = file ? &*file : item;
@@ -193,6 +226,7 @@ bool PreviewController::quickPreviewKey(const KeyboardEvent& event) {
         model.select(rows[static_cast<std::size_t>(index)]);
       }
     }
+    setHovered(std::nullopt); // or closing the dialog would jump back to the hovered item
     sync();
     m_page.popupSurface()->requestLayout();
     return true;
@@ -214,8 +248,7 @@ void PreviewController::layoutPane(bool show) {
     m_view->setVisible(true);
     m_view->setFill(colorSpecFromRole(ColorRole::Surface, static_cast<float>(m_page.settings().backgroundOpacity)));
     m_view->sync(
-        snapshot, m_bounds->width, m_bounds->height,
-        snapshot.entry ? m_page.browser().model().typeLabel(snapshot.entry->id) : "",
+        snapshot, m_bounds->width, m_bounds->height, snapshot.entry ? typeLabel(*snapshot.entry) : "",
         m_page.settings().presentation.timeFormat
     );
     // Releasing a shown fallback icon every layout would drop its texture before the async upload lands.
@@ -250,7 +283,7 @@ void PreviewController::layoutQuickPreview() {
   root->setMaxHeight(height);
   const auto& snapshot = m_preview.snapshot();
   m_quickPreview->sync(
-      snapshot, width, height, snapshot.entry ? m_page.browser().model().typeLabel(snapshot.entry->id) : "",
+      snapshot, width, height, snapshot.entry ? typeLabel(*snapshot.entry) : "",
       m_page.settings().presentation.timeFormat, quickPreviewExpanded()
   );
   if (!m_quickPreview->showsImage()) {

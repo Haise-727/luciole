@@ -36,6 +36,9 @@ namespace {
   constexpr auto kActivationModes = std::to_array<Named<luciole::ActivationMode>>(
       {{luciole::ActivationMode::SingleClick, "single_click"}, {luciole::ActivationMode::DoubleClick, "double_click"}}
   );
+  constexpr auto kPreviewHovers = std::to_array<Named<luciole::PreviewHover>>(
+      {{luciole::PreviewHover::Auto, "auto"}, {luciole::PreviewHover::On, "on"}, {luciole::PreviewHover::Off, "off"}}
+  );
   constexpr auto kTypingModes = std::to_array<Named<luciole::TypingMode>>(
       {{luciole::TypingMode::Search, "search"},
        {luciole::TypingMode::Typeahead, "typeahead"},
@@ -512,6 +515,7 @@ namespace {
            "expected 0 or 10000, 100000, 1000000, 2000000, or 10000000"}
       ),
       describe(P::ShowPreview, "show_preview", [](S& s) -> auto& { return s.showPreview; }),
+      describe(P::PreviewOnHover, "preview_on_hover", [](S& s) -> auto& { return s.previewOnHover; }, {kPreviewHovers}),
       describe(P::ChooserShowPreview, "chooser_show_preview", [](S& s) -> auto& { return s.chooserShowPreview; }),
       describe(
           P::ChooserStartFolder, "chooser_start_folder", [](S& s) -> auto& { return s.chooserStartFolder; },
@@ -976,6 +980,7 @@ template bool& luciole::preferenceValue(BrowserSettings&, PreferenceKey<bool>);
 template int& luciole::preferenceValue(BrowserSettings&, PreferenceKey<int>);
 template double& luciole::preferenceValue(BrowserSettings&, PreferenceKey<double>);
 template luciole::ActivationMode& luciole::preferenceValue(BrowserSettings&, PreferenceKey<ActivationMode>);
+template luciole::PreviewHover& luciole::preferenceValue(BrowserSettings&, PreferenceKey<PreviewHover>);
 template luciole::TypingMode& luciole::preferenceValue(BrowserSettings&, PreferenceKey<TypingMode>);
 template luciole::DropAction& luciole::preferenceValue(BrowserSettings&, PreferenceKey<DropAction>);
 template luciole::ArchiveFormat& luciole::preferenceValue(BrowserSettings&, PreferenceKey<ArchiveFormat>);
@@ -998,6 +1003,7 @@ template const bool& luciole::preferenceValue(const BrowserSettings&, Preference
 template const int& luciole::preferenceValue(const BrowserSettings&, PreferenceKey<int>);
 template const double& luciole::preferenceValue(const BrowserSettings&, PreferenceKey<double>);
 template const luciole::ActivationMode& luciole::preferenceValue(const BrowserSettings&, PreferenceKey<ActivationMode>);
+template const luciole::PreviewHover& luciole::preferenceValue(const BrowserSettings&, PreferenceKey<PreviewHover>);
 template const luciole::TypingMode& luciole::preferenceValue(const BrowserSettings&, PreferenceKey<TypingMode>);
 template const luciole::DropAction& luciole::preferenceValue(const BrowserSettings&, PreferenceKey<DropAction>);
 template const luciole::ArchiveFormat& luciole::preferenceValue(const BrowserSettings&, PreferenceKey<ArchiveFormat>);

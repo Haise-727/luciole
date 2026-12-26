@@ -133,6 +133,7 @@ All keys belong in `[browser]`. Dimensions are logical pixels. View, zoom, sorti
 | `folder_size_limit` | `1000000` | Items counted per folder for the Size column and preview while `calculate_folder_sizes` is on: `10000`, `100000`, `1000000`, `10000000`, or `0` for no limit. Larger folders show a partial size marked `≥` |
 | `disk_usage_limit` | `2000000` | Items one [Disk Usage](disk-usage.md) scan covers: `10000`, `100000`, `1000000`, `2000000`, `10000000`, or `0` for no limit. A larger folder shows a partial result, and every scanned item stays in memory while the view is open |
 | `show_preview` | `true` | Show the side preview when space permits |
+| `preview_on_hover` | `"auto"` | `"auto"`, `"on"`, `"off"`: the side preview shows the hovered item instead of the selection. `auto` does so with `activation_mode = "single_click"`, where selecting an item also opens it. File picker windows always follow the selection |
 | `chooser_show_preview` | `false` | Show the side preview in file picker windows; toggling it there changes only this key |
 | `chooser_start_folder` | `"home"` | `"home"`, `"last"`: where a file picker opens when the application suggests no folder. `"last"` reopens the folder of the last accepted pick; a suggested folder always wins |
 | `chooser_view_mode` | `"list"` | `"list"`, `"grid"`, `"miller"`; kept apart from `view_mode`. In Columns, a selected folder is what a folder picker returns and where a save goes |

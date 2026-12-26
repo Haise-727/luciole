@@ -77,6 +77,8 @@ namespace luciole {
     int folderSizeLimit = kDefaultFolderSizeLimit; // 0 counts every item.
     int diskUsageLimit = kDefaultDiskUsageLimit;   // 0 scans every item.
     bool showPreview = true;
+    // The side preview follows the hovered item instead of the selection.
+    PreviewHover previewOnHover = PreviewHover::Auto;
     // File picker windows keep their own preview visibility and layout.
     bool chooserShowPreview = false;
     ChooserStartFolder chooserStartFolder = ChooserStartFolder::Home;
@@ -181,6 +183,7 @@ namespace luciole {
     FolderSizeLimit,
     DiskUsageLimit,
     ShowPreview,
+    PreviewOnHover,
     ChooserShowPreview,
     ChooserStartFolder,
     ChooserSortBy,
@@ -351,6 +354,7 @@ namespace luciole {
     static constexpr PreferenceKey<int> FolderSizeLimit{Id::FolderSizeLimit};
     static constexpr PreferenceKey<int> DiskUsageLimit{Id::DiskUsageLimit};
     static constexpr PreferenceKey<bool> ShowPreview{Id::ShowPreview};
+    static constexpr PreferenceKey<luciole::PreviewHover> PreviewOnHover{Id::PreviewOnHover};
     static constexpr PreferenceKey<bool> ChooserShowPreview{Id::ChooserShowPreview};
     static constexpr PreferenceKey<luciole::ChooserStartFolder> ChooserStartFolder{Id::ChooserStartFolder};
     static constexpr PreferenceKey<luciole::SortField> ChooserSortBy{Id::ChooserSortBy};
@@ -451,9 +455,9 @@ namespace luciole {
     BrowserPreferenceId m_preference;
     std::variant<
         std::monostate, bool, int, double, SortField, Grouping, ViewMode, ViewDensity, FilenameTruncation, DateFormat,
-        TimeFormat, DetailsColumnOrder, ToolbarOrder, ActivationMode, TypingMode, DropAction, ThumbnailPolicy,
-        ChooserStartFolder, ColorScheme, OperationsButton, ArchiveFormat, ArchiveCompressionLevel, std::string,
-        KeybindConfig>
+        TimeFormat, DetailsColumnOrder, ToolbarOrder, ActivationMode, PreviewHover, TypingMode, DropAction,
+        ThumbnailPolicy, ChooserStartFolder, ColorScheme, OperationsButton, ArchiveFormat, ArchiveCompressionLevel,
+        std::string, KeybindConfig>
         m_value;
   };
 

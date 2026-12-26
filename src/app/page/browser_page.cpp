@@ -205,6 +205,7 @@ BrowserPage::BrowserPage(
   for (auto* adapter : {&m_listAdapter, &m_gridAdapter}) {
     adapter->setCutPredicate([this](const luciole::Location& location) { return m_clipboard.isCut(location); });
     adapter->setActivationMode(m_activationMode);
+    adapter->setHoverCallback([this](std::optional<luciole::EntryId> id) { m_previewController.setHovered(id); });
     adapter->setActivateCallback([this](luciole::EntryId id) {
       auto request = actionRequest(false);
       if (const auto* entry = browser().model().entry(id)) {
@@ -907,6 +908,16 @@ bool BrowserPage::previewEnabled() const {
   return choosing() ? m_savedSettings.chooserShowPreview : m_savedSettings.showPreview;
 }
 
+// Auto follows the pointer where selecting an item would open it, so with single click opening pickers keep the
+// selection.
+bool BrowserPage::previewOnHover() const {
+  using luciole::PreviewHover;
+  const auto mode = m_savedSettings.previewOnHover;
+  return !choosing()
+      && (mode == PreviewHover::On
+          || (mode == PreviewHover::Auto && m_activationMode == luciole::ActivationMode::SingleClick));
+}
+
 bool BrowserPage::previewVisible() const { return previewEnabled() && !overlay(); }
 
 void BrowserPage::togglePreview() {
@@ -1002,6 +1013,7 @@ void BrowserPage::prepare(LayoutRect bounds, bool active, bool roundCorner, bool
   } else if (!active && m_active) {
     deactivate();
   }
+  m_previewController.setFollowHover(previewOnHover());
   m_previewController.sync();
   m_previewController.layoutPane(active && previewVisible());
 }
@@ -1578,6 +1590,7 @@ void BrowserPage::keyboard(const KeyboardEvent& event) {
     return;
   }
   if (m_fileKeys.typeKey(event)) {
+    m_previewController.setHovered(std::nullopt);
     m_renameController.cancelPendingResume();
     return;
   }
@@ -1681,6 +1694,7 @@ bool BrowserPage::shortcutKey(const KeyboardEvent& event) {
       && dispatcher().focusedArea() == m_list->focusArea()
       && (millerKey(event) || m_fileKeys.listKey(event))) {
     m_renameController.cancelPendingResume();
+    m_previewController.setHovered(std::nullopt); // the keyboard moved on from what the pointer rests on
     m_fileKeys.setKeyboardFocus(true);
     syncSearchOrder();
     m_browserDirty = true;
@@ -3728,6 +3742,17 @@ std::unique_ptr<Flex> BrowserPage::buildFilePane() {
   miller->keyboardFocus = [this] { return showsFileCursor(); };
   miller->cut = [this](const luciole::Location& location) { return m_clipboard.isCut(location); };
   miller->focus = [this](std::size_t index) { focusMiller(index); };
+  miller->hover = [this](std::optional<luciole::EntryId> id, std::uint64_t column) {
+    m_previewController.setHovered(id, column);
+  };
+  m_previewController.setColumnResolver([this](std::uint64_t id) -> luciole::BrowserController* {
+    for (const auto& column : m_miller.columns()) {
+      if (column->id == id) {
+        return column->browser.get();
+      }
+    }
+    return nullptr;
+  });
   miller->activate = [this](luciole::EntryId id) {
     auto request = actionRequest(false);
     if (const auto* entry = browser().model().entry(id)) {

@@ -53,6 +53,8 @@ namespace luciole {
     bool operator==(const BrowsePresentation&) const = default;
   };
   enum class ActivationMode : std::uint8_t { SingleClick, DoubleClick };
+  // Whether the side preview follows the hovered item: Auto does so with single click opening only.
+  enum class PreviewHover : std::uint8_t { Auto, On, Off };
   enum class TypingMode : std::uint8_t { Search, Typeahead, Filter };
   enum class DropAction : std::uint8_t { Menu, Copy, Move };
   // Where a file picker opens when the requesting application suggests no folder.

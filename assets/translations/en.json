@@ -2161,6 +2161,13 @@
     "picker-sort": {
       "hint": "Kept apart from the browser's sorting"
     },
+    "preview-on-hover": {
+      "auto": "With Single Click",
+      "hint": "Whether the side preview shows the item under the pointer instead of the selection",
+      "label": "Preview on Hover",
+      "off": "Never",
+      "on": "Always"
+    },
     "preview-width": {
       "hint": "Width of the side preview",
       "label": "Preview Width"

@@ -199,6 +199,7 @@ public:
   // Mouse Back/Forward while an overlay covers the page: Disk Usage walks its own folder history.
   void overlayNavigate(bool back);
   bool previewVisible() const;
+  bool previewOnHover() const;
   int previewWidth() const;
   float previewAreaWidth() const;
   void savePreviewWidth(int width);

@@ -330,6 +330,13 @@ void SettingsDialog::addAppearancePage(bool compositorSupportsSSD) {
   );
   card(i18n::tr("settings.card.preview"));
   addBool(P::ShowPreview, i18n::tr("settings.show-preview.label"), i18n::tr("settings.show-preview.hint"));
+  addChoice(
+      P::PreviewOnHover, i18n::tr("settings.preview-on-hover.label"),
+      {{i18n::tr("settings.preview-on-hover.auto"), luciole::PreviewHover::Auto},
+       {i18n::tr("settings.preview-on-hover.on"), luciole::PreviewHover::On},
+       {i18n::tr("settings.preview-on-hover.off"), luciole::PreviewHover::Off}},
+      i18n::tr("settings.preview-on-hover.hint")
+  );
   addNumber(
       P::PreviewWidth, i18n::tr("settings.preview-width.label"), widths(208, 800), "px",
       i18n::tr("settings.preview-width.hint")

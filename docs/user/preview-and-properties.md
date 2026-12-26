@@ -6,6 +6,8 @@ See what a file contains and inspect its details without opening it.
 
 The side preview is on by default. `F8` toggles it, and **Settings → Appearance → Show Preview** controls it too. Drag its divider to change the saved width. Small windows collapse it temporarily when there is no room.
 
+With single-click opening, selecting an item opens it, so the pane previews the item under the pointer instead (**Settings → Appearance → Preview on Hover**, `preview_on_hover`: `auto`, `on` or `off`; `auto` follows the pointer only with single-click opening). It keeps the last item you hovered while the pointer crosses gaps and shows the selection while a menu is open. Moving with the keyboard goes back to the selection until you hover another item. `F8` still turns previews on and off.
+
 ![The side preview of an image with its details](assets/preview-side.webp)
 
 It shows essential facts such as size, dimensions, format and duration when available. Selecting a folder shows its calculated size and how many files and folders it holds. Large folders may take a moment or report a partial result.
