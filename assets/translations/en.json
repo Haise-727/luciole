@@ -2636,7 +2636,8 @@
   "transfer": {
     "busy": {
       "creation": "Another creation is still finishing.",
-      "extraction": "Another extraction request is still finishing."
+      "extraction": "Another extraction request is still finishing.",
+      "transfer": "Another file transfer is still finishing."
     },
     "clipboard": {
       "duplicate-sources": "The file payload contains duplicate sources.",
@@ -2798,6 +2799,7 @@
       "phone-target": "Only files from this computer or the same phone can be copied onto a phone.",
       "prepare-destination": "Could not prepare the destination.",
       "request-extraction": "Could not request extraction: {error}",
+      "trash-move-start": "Could not start moving the items out of Trash.",
       "trash-source": "Move items directly from Trash into a local folder.",
       "unsupported-location": "File transfers require supported local, device or mounted remote locations outside Trash."
     },
@@ -3073,7 +3075,8 @@
   "trash": {
     "busy": {
       "deletion": "Another deletion is still finishing.",
-      "operation": "Another file operation is still finishing."
+      "operation": "Another file operation is still finishing.",
+      "trash": "Another Trash operation is still finishing."
     },
     "confirm": {
       "delete": "Delete",

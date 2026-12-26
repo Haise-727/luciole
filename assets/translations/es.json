@@ -2583,7 +2583,8 @@
   "transfer": {
     "busy": {
       "creation": "Otra creación aún está terminando.",
-      "extraction": "Otra solicitud de extracción aún está terminando."
+      "extraction": "Otra solicitud de extracción aún está terminando.",
+      "transfer": "Otra transferencia de archivos aún está terminando."
     },
     "clipboard": {
       "duplicate-sources": "La carga útil del archivo contiene orígenes duplicados.",
@@ -2745,6 +2746,7 @@
       "phone-target": "Solo se pueden copiar a un teléfono archivos de este ordenador o del mismo teléfono.",
       "prepare-destination": "¿No se pudo preparar el destino?",
       "request-extraction": "¿No se pudo solicitar la extracción: {error}?",
+      "trash-move-start": "¿No se pudo iniciar el traslado de los elementos fuera de la papelera?",
       "trash-source": "Mueve elementos directamente desde la papelera a una carpeta local.",
       "unsupported-location": "Las transferencias de archivos requieren carpetas locales, dispositivos o ubicaciones remotas montadas fuera de la Papelera"
     },
@@ -3015,7 +3017,8 @@
   "trash": {
     "busy": {
       "deletion": "Otra eliminación aún está terminando.",
-      "operation": "Otra operación de archivos aún está terminando."
+      "operation": "Otra operación de archivos aún está terminando.",
+      "trash": "Otra operación de la papelera aún está terminando."
     },
     "confirm": {
       "delete": "Eliminar",
