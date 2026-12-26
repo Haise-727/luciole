@@ -13,6 +13,7 @@
 #include <initializer_list>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace luciole {
@@ -52,7 +53,8 @@ public:
       std::vector<ContextMenuControlEntry> entries, std::function<void(int)> action, LayoutRect anchor,
       bool alignLeft = false, float preferredWidth = 264.0F
   );
-  void openFileMenu(std::optional<luciole::EntryId> id, float x, float y);
+  // `selectedForMenu`: asking for this menu is what selected the item.
+  void openFileMenu(std::optional<luciole::EntryId> id, float x, float y, bool selectedForMenu = false);
   void openPlaceMenu(const luciole::Bookmark& bookmark, float x, float y);
   // The menu of the separator line in front of Places row `before`.
   void openSeparatorMenu(std::size_t before, float x, float y);
@@ -75,6 +77,12 @@ public:
   void setMenu(ContextMenuControl* menu) { m_menu = menu; }
   // BrowserPage::closePopup(): forgets the menu widgets.
   void menuClosed();
+  // Whether the last context menu ended with an entry chosen (not dismissed).
+  bool acted() const { return m_acted; }
+  // The selection the shown file menu made itself, if it did make one it's forgotten once taken.
+  std::optional<std::vector<luciole::EntryId>> takeMenuSelection() {
+    return std::exchange(m_menuSelection, std::nullopt);
+  }
 
 private:
   ContextMenuControlEntry
@@ -116,5 +124,7 @@ private:
   ContextMenuControl* m_menu = nullptr;
   ScrollView* m_scroll = nullptr;
   luciole::TrashAvailability m_trashAvailability;
+  bool m_acted = false;
+  std::optional<std::vector<luciole::EntryId>> m_menuSelection;
   std::shared_ptr<int> m_lifetime = std::make_shared<int>(0);
 };

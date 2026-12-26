@@ -31,7 +31,7 @@ MillerView::MillerView(
       if (focus) {
         focus(m_columns.columns().size() - 1);
       }
-      context(std::nullopt, data.sceneX, data.sceneY);
+      context(std::nullopt, data.sceneX, data.sceneY, false);
     } else if (data.button == BTN_LEFT) {
       m_columns.active().model().clearSelection();
     }
@@ -171,12 +171,12 @@ void MillerView::synchronize() {
         hover(entry, id);
       }
     });
-    adapter->setContextCallback([this, id](std::optional<luciole::EntryId> entry, float x, float y) {
+    adapter->setContextCallback([this, id](std::optional<luciole::EntryId> entry, float x, float y, bool selected) {
       if (focus) {
         focus(indexOf(id));
       }
       if (context) {
-        context(entry, x, y);
+        context(entry, x, y, selected);
       }
     });
     adapter->setDragCallback(

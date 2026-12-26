@@ -152,8 +152,10 @@ bool FileKeyboardController::commandKey(const KeyboardEvent& event) {
       && luciole::keybindMatches(luciole::KeybindCommand::ContextMenu, event.sym, event.modifiers)) {
     auto id = m_page.browser().model().selection().focused;
     float x = 240, y = 100;
+    bool selects = false;
     if (id) {
-      if (!m_page.browser().model().selection().selected.contains(*id)) {
+      selects = !m_page.browser().model().selection().selected.contains(*id);
+      if (selects) {
         m_page.browser().model().select(*id);
       }
       const auto& rows = m_page.browser().model().rows();
@@ -165,7 +167,7 @@ bool FileKeyboardController::commandKey(const KeyboardEvent& event) {
         }
       }
     }
-    m_menus.openFileMenu(id, x, y);
+    m_menus.openFileMenu(id, x, y, selects);
     return true;
   }
   if (m_page.fileList() != nullptr

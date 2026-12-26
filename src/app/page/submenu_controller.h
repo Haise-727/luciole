@@ -42,6 +42,8 @@ public:
   // Changes whenever a submenu opens or closes, so content that arrives later can tell it is stale.
   std::uint64_t generation() const { return m_generation; }
 
+  // Whether a submenu entry was chosen since the context menu was shown.
+  bool acted() const { return m_acted; }
   // BrowserPage::closePopup(): closes the submenu and forgets the rows.
   void menuClosed();
   bool owns(const wl_surface* surface) const;
@@ -84,5 +86,6 @@ private:
   std::uint64_t m_generation = 0;
   bool m_closePending = false;
   bool m_keyboard = false;
+  bool m_acted = false;
   std::shared_ptr<int> m_lifetime = std::make_shared<int>(0);
 };

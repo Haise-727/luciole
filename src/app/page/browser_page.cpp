@@ -213,8 +213,8 @@ BrowserPage::BrowserPage(
       }
       dispatchAction(m_connection.keyboardModifiers() == KeyMod::Alt ? Action::Properties : Action::Open, request);
     });
-    adapter->setContextCallback([this](std::optional<luciole::EntryId> id, float x, float y) {
-      m_menuController.openFileMenu(id, x, y);
+    adapter->setContextCallback([this](std::optional<luciole::EntryId> id, float x, float y, bool selected) {
+      m_menuController.openFileMenu(id, x, y, selected);
     });
     adapter->setDragCallback(
         [this](const std::vector<luciole::EntryId>& ids) { m_dragDrop.startFileDrag(ids); },
@@ -3760,13 +3760,13 @@ std::unique_ptr<Flex> BrowserPage::buildFilePane() {
     }
     dispatchAction(m_connection.keyboardModifiers() == KeyMod::Alt ? Action::Properties : Action::Open, request);
   };
-  miller->context = [this](std::optional<luciole::EntryId> entry, float x, float y) {
+  miller->context = [this](std::optional<luciole::EntryId> entry, float x, float y, bool selected) {
     // A column's background stands for its own folder, so the columns after it close.
     if (!entry) {
       browser().model().clearSelection();
       m_miller.synchronize();
     }
-    m_menuController.openFileMenu(entry, x, y);
+    m_menuController.openFileMenu(entry, x, y, selected);
   };
   miller->drag = [this](const std::vector<luciole::EntryId>& ids) { m_dragDrop.startFileDrag(ids); };
   miller->cancelDrag = [this] { m_dragDrop.cancelLocalDrag(); };
@@ -3793,6 +3793,9 @@ void BrowserPage::dismissPopup() {
 }
 
 void BrowserPage::closePopup() {
+  const bool wasMenu = m_activePopup.kind() == ActivePopup::Kind::Menu;
+  const bool picked = m_menuController.acted() || m_submenus.acted();
+  const auto menuSelection = m_menuController.takeMenuSelection();
   m_submenus.menuClosed();
   m_launcher.cancelApplications();
   if (!m_previewController.bounds() || !previewVisible()) {
@@ -3814,6 +3817,10 @@ void BrowserPage::closePopup() {
   m_popupDispatcher.setFocusChangeCallback({});
   m_activePopup.release();
   m_menuController.menuClosed();
+  // A dismissed right click menu leaves no selected item behind, but keeps a selection the user had made.
+  if (wasMenu && previewOnHover() && !picked && menuSelection && browser().model().selectedIds() == *menuSelection) {
+    browser().model().clearSelection();
+  }
   syncPolling();
   m_popupSurface.reset();
   m_popupDismiss = PopupDismiss::OutsideClick;

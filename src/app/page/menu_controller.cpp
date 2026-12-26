@@ -358,7 +358,7 @@ std::vector<ContextMenuControlEntry> MenuController::itemMenuEntries(const lucio
   return entries;
 }
 
-void MenuController::openFileMenu(std::optional<luciole::EntryId> id, float x, float y) {
+void MenuController::openFileMenu(std::optional<luciole::EntryId> id, float x, float y, bool selectedForMenu) {
   if (m_page.choosing()) {
     return;
   }
@@ -370,11 +370,11 @@ void MenuController::openFileMenu(std::optional<luciole::EntryId> id, float x, f
   if (id) {
     const auto ids = m_page.browser().model().selectedIds();
     const std::weak_ptr<int> lifetime = m_lifetime;
-    if (m_page.browser().whenMetadataReady(ids, [this, lifetime, request, ids, id, x, y] {
+    if (m_page.browser().whenMetadataReady(ids, [this, lifetime, request, ids, id, x, y, selectedForMenu] {
           if (!lifetime.expired()
               && m_page.requestCurrent(request, luciole::ActionScope::Targets)
               && m_page.browser().model().selectedIds() == ids) {
-            openFileMenu(id, x, y);
+            openFileMenu(id, x, y, selectedForMenu);
           }
         })) {
       return;
@@ -419,6 +419,10 @@ void MenuController::openFileMenu(std::optional<luciole::EntryId> id, float x, f
   );
   if (!m_menu) {
     return;
+  }
+  // After the menu is up, showing it closes the previous popup, which takes what that one had left.
+  if (id && selectedForMenu) {
+    m_menuSelection = m_page.browser().model().selectedIds();
   }
   for (const auto& [row, entryId] : submenus) {
     if (entryId == luciole::ActionRegistry::menuId(Action::NewDocument)) {
@@ -907,6 +911,7 @@ void MenuController::showContextMenu(
 ) {
   m_columns.cancelGesture();
   m_page.cancelDrag();
+  m_acted = false;
   applyContextMenuIconPreference(entries, m_page.settings().contextMenuIcons);
   auto menu = std::make_unique<ContextMenuControl>();
   auto* control = menu.get();
@@ -924,6 +929,7 @@ void MenuController::showContextMenu(
   control->setMenuWidth(width - gutter);
   const auto activate = [this, action = std::move(action)](const ContextMenuControlEntry& entry) {
     const int id = entry.id;
+    m_acted = true;
     const std::weak_ptr<int> lifetime = m_lifetime;
     // The action runs before the close: clipboard actions need the menu's keyboard focus for their serial.
     DeferredCall::callLater([lifetime, action, id] {

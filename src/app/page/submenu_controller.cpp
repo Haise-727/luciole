@@ -92,6 +92,7 @@ void SubmenuController::show(
   m_menu->setHighlightedIndex(m_keyboard ? 0 : m_menu->entryCount());
   m_menu->setOnActivate([this, action = std::move(action)](const ContextMenuControlEntry& entry) {
     const int id = entry.id;
+    m_acted = true;
     const std::weak_ptr<int> lifetime = m_lifetime;
     // The action runs before the close: clipboard actions need the menu's keyboard focus for their serial.
     DeferredCall::callLater([lifetime, action, id] {
@@ -204,6 +205,7 @@ void SubmenuController::close() {
 void SubmenuController::menuClosed() {
   close();
   m_rows.clear();
+  m_acted = false;
 }
 
 void SubmenuController::dismiss() {

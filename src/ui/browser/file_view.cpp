@@ -765,7 +765,9 @@ void luciole::FileViewAdapter::onPointerCancel() {
   }
 }
 
-void luciole::FileViewAdapter::setContextCallback(std::function<void(std::optional<EntryId>, float, float)> callback) {
+void luciole::FileViewAdapter::setContextCallback(
+    std::function<void(std::optional<EntryId>, float, float, bool)> callback
+) {
   m_context = std::move(callback);
 }
 void luciole::FileViewAdapter::setDragCallback(
@@ -780,18 +782,19 @@ void luciole::FileViewAdapter::onSecondaryActivate(std::size_t index, float x, f
     return;
   }
   const auto id = model.rows()[index];
-  if (!model.selection().selected.contains(id)) {
+  const bool selects = !model.selection().selected.contains(id);
+  if (selects) {
     model.select(id);
   } else {
     model.setFocus(id);
   }
   if (m_context) {
-    m_context(id, x, y);
+    m_context(id, x, y, selects);
   }
 }
 void luciole::FileViewAdapter::onBackgroundSecondaryActivate(float x, float y) {
   if (m_context) {
-    m_context(std::nullopt, x, y);
+    m_context(std::nullopt, x, y, false);
   }
 }
 

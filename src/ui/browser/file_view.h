@@ -40,7 +40,8 @@ namespace luciole {
     void onActivate(std::size_t index) override;
     void onSecondaryActivate(std::size_t index, float x, float y) override;
     void onBackgroundSecondaryActivate(float x, float y) override;
-    void setContextCallback(std::function<void(std::optional<EntryId>, float, float)> callback);
+    // `selected` is true when the click that asked for the menu selected the item itself.
+    void setContextCallback(std::function<void(std::optional<EntryId>, float, float, bool selected)> callback);
     void setDragCallback(std::function<void(const std::vector<EntryId>&)> start, std::function<void()> cancel);
     // Called with the entry the pointer entered, or nullopt after a click on empty space.
     void setHoverCallback(std::function<void(std::optional<EntryId>)> callback) { m_hover = std::move(callback); }
@@ -101,7 +102,7 @@ namespace luciole {
     bool m_activationClick = false;
     bool m_collapseSelectionOnClick = false;
     bool m_toggleSelectionOnClick = false;
-    std::function<void(std::optional<EntryId>, float, float)> m_context;
+    std::function<void(std::optional<EntryId>, float, float, bool)> m_context;
     std::function<void(const std::vector<EntryId>&)> m_drag;
     std::function<void()> m_cancelDrag;
     BrowsePresentation m_presentation;
