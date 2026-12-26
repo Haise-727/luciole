@@ -313,6 +313,10 @@
       "label": "压缩级别",
       "maximum": "最大"
     },
+    "conflict": {
+      "extract-hint": "将两个解压结果保留在单独的编号文件夹中。现有文件保持原位。",
+      "extract-title": "解压路径已存在"
+    },
     "count": {
       "files": "{count} 个文件",
       "files-plural": "{count} 个文件",
@@ -832,7 +836,7 @@
     },
     "detail": {
       "current": "当前",
-      "elapsed": "已用时间",
+      "elapsed": "用时",
       "files": "文件",
       "item": "项目",
       "items-truncated": "项目列表已截断。",

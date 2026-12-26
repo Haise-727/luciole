@@ -313,6 +313,10 @@
       "label": "Komprimering",
       "maximum": "Maximal"
     },
+    "conflict": {
+      "extract-hint": "Med alternativet Behåll båda packas arkivet upp i en separat, numrerad mapp. Befintliga filer ligger kvar där de är.",
+      "extract-title": "Sökvägen för uppackning finns redan"
+    },
     "count": {
       "files": "{count} fil",
       "files-plural": "{count} filer",

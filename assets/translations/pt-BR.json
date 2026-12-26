@@ -313,6 +313,10 @@
       "label": "Compressão",
       "maximum": "Máximo"
     },
+    "conflict": {
+      "extract-hint": "Mantenha as duas extrações em pastas separadas e numeradas. Os arquivos existentes permanecem onde estão.",
+      "extract-title": "Caminho da Extração já Existe"
+    },
     "count": {
       "files": "{count} arquivo",
       "files-plural": "{count} arquivo2",
