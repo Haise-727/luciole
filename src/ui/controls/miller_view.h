@@ -30,6 +30,8 @@ public:
   std::function<bool(const luciole::Location&)> cut;
   std::function<void(std::size_t)> focus;
   std::function<void(luciole::EntryId)> activate;
+  // The entry the pointer entered and its column's id, or no entry after a click on empty space.
+  std::function<void(std::optional<luciole::EntryId>, std::uint64_t)> hover;
   std::function<void(std::optional<luciole::EntryId>, float, float)> context;
   std::function<void(const std::vector<luciole::EntryId>&)> drag;
   std::function<void()> cancelDrag;

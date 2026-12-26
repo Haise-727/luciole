@@ -166,6 +166,11 @@ void MillerView::synchronize() {
         activate(entry);
       }
     });
+    adapter->setHoverCallback([this, id](std::optional<luciole::EntryId> entry) {
+      if (hover) {
+        hover(entry, id);
+      }
+    });
     adapter->setContextCallback([this, id](std::optional<luciole::EntryId> entry, float x, float y) {
       if (focus) {
         focus(indexOf(id));

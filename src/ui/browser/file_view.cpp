@@ -573,6 +573,14 @@ void luciole::FileViewAdapter::bindTile(Node& tile, std::size_t index, bool, boo
     return;
   }
   const auto id = model.rows()[index];
+  if (m_hover) {
+    if (hovered && m_hoveredEntry != id) {
+      m_hoveredEntry = id;
+      m_hover(id);
+    } else if (!hovered && m_hoveredEntry == id) {
+      m_hoveredEntry.reset();
+    }
+  }
   auto& state = m_tiles[&tile];
   if (state.entry != id) {
     // A recycled slot may still be fading in its previous entry.
@@ -798,6 +806,9 @@ bool luciole::FileViewAdapter::onBackgroundPointerPress() {
     m_areaBaseline = model.selection().selected;
   } else {
     model.clearSelection();
+    if (m_hover) {
+      m_hover(std::nullopt); // a click on empty space drops the hovered item too
+    }
   }
   m_areaSelection = true;
   return true;

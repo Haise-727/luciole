@@ -42,6 +42,8 @@ namespace luciole {
     void onBackgroundSecondaryActivate(float x, float y) override;
     void setContextCallback(std::function<void(std::optional<EntryId>, float, float)> callback);
     void setDragCallback(std::function<void(const std::vector<EntryId>&)> start, std::function<void()> cancel);
+    // Called with the entry the pointer entered, or nullopt after a click on empty space.
+    void setHoverCallback(std::function<void(std::optional<EntryId>)> callback) { m_hover = std::move(callback); }
     void setActivateCallback(std::function<void(EntryId)> callback) { m_activate = std::move(callback); }
     void setCutPredicate(std::function<bool(const Location&)> predicate) { m_cut = std::move(predicate); }
     // List rows only; other adapters stay dormant.
@@ -92,6 +94,8 @@ namespace luciole {
     std::uint32_t m_pressModifiers = 0, m_lastClickModifiers = 0;
     std::chrono::steady_clock::time_point m_lastClickTime;
     std::function<void(EntryId)> m_activate;
+    std::function<void(std::optional<EntryId>)> m_hover;
+    std::optional<EntryId> m_hoveredEntry;
     ActivationMode m_activationMode = ActivationMode::DoubleClick;
     bool m_dragged = false;
     bool m_activationClick = false;
