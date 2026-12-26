@@ -268,8 +268,7 @@
     "limit": {
       "pages": "Gränsen för antalet filhanterarvyer har nåtts.",
       "tabs": "Stäng en flik innan du öppnar en ny.",
-      "tabs-window": "Stäng en flik innan du öppnar ett nytt fönster.",
-      "windows": "Gränsen på åtta fönster har nåtts."
+      "tabs-window": "Stäng en flik innan du öppnar ett nytt fönster."
     },
     "setup": {
       "select-placeholder": "Välj…"
@@ -1506,8 +1505,6 @@
       "truncated": "Förkortad"
     },
     "tooltip": {
-      "bytes": "{count} byte",
-      "bytes-plural": "{count} byte",
       "metadata-unavailable": "Metadata inte tillgängliga",
       "source-changed": "Objektet ändrades",
       "status": "Status",

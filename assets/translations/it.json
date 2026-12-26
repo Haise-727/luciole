@@ -268,8 +268,7 @@
     "limit": {
       "pages": "Limite di pagine del browser raggiunto.",
       "tabs": "Chiudi una scheda prima di aprirne un'altra.",
-      "tabs-window": "Chiudi una scheda prima di aprire un'altra finestra.",
-      "windows": "È stato raggiunto il limite di otto finestre."
+      "tabs-window": "Chiudi una scheda prima di aprire un'altra finestra."
     },
     "setup": {
       "select-placeholder": "Seleziona…"
@@ -1506,8 +1505,6 @@
       "truncated": "Troncato"
     },
     "tooltip": {
-      "bytes": "{count} byte",
-      "bytes-plural": "{count} byte",
       "metadata-unavailable": "Metadati non disponibili",
       "source-changed": "Questo elemento è cambiato",
       "status": "Stato",

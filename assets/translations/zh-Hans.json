@@ -268,8 +268,7 @@
     "limit": {
       "pages": "浏览页面数量已达上限。",
       "tabs": "打开另一个标签页前，请先关闭一个标签页。",
-      "tabs-window": "打开另一个窗口前，请先关闭一个标签页。",
-      "windows": "窗口数量已达上限（8 个）。"
+      "tabs-window": "打开另一个窗口前，请先关闭一个标签页。"
     },
     "setup": {
       "select-placeholder": "选择…"
@@ -1506,8 +1505,6 @@
       "truncated": "已截断"
     },
     "tooltip": {
-      "bytes": "{count} 字节",
-      "bytes-plural": "{count} 字节",
       "metadata-unavailable": "元数据不可用",
       "source-changed": "此项目已更改",
       "status": "状态",

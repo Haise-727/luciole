@@ -268,8 +268,7 @@
     "limit": {
       "pages": "Byl dosažen limit stránek prohlížeče.",
       "tabs": "Před otevřením další zavři kartu.",
-      "tabs-window": "Před otevřením dalšího okna zavři kartu.",
-      "windows": "Byl dosažen limit osmi oken."
+      "tabs-window": "Před otevřením dalšího okna zavři kartu."
     },
     "setup": {
       "select-placeholder": "Vybrat…"
@@ -1506,8 +1505,6 @@
       "truncated": "Zkráceno"
     },
     "tooltip": {
-      "bytes": "{count} bajt",
-      "bytes-plural": "{count} bajtů",
       "metadata-unavailable": "Metadata nejsou k dispozici",
       "source-changed": "Tato položka se změnila",
       "status": "Stav",
