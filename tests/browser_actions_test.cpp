@@ -269,8 +269,14 @@ namespace {
     TEST_CHECK(R::state(A::PasteFiles, c, request).enabled);
     c.clipboardHasImage = false;
     c.clipboardHasFiles = true;
+    // Files wait in the page's queue; an image is saved through the create dialog, which does not queue.
     c.operationsBusy = true;
+    TEST_CHECK(R::state(A::PasteFiles, c, request).enabled);
+    c.clipboardHasFiles = false;
+    c.clipboardHasImage = true;
     TEST_CHECK(!R::state(A::PasteFiles, c, request).enabled);
+    c.clipboardHasImage = false;
+    c.clipboardHasFiles = true;
     c.operationsBusy = false;
     c.query = "search";
     TEST_CHECK(!R::state(A::PasteFiles, c, R::capture(c)).enabled);
@@ -495,7 +501,7 @@ namespace {
     context.operationsBusy = true;
     TEST_CHECK(!R::state(A::CutFiles, context, request).enabled);
     TEST_CHECK(
-        !R::state(A::Restore, context, request).enabled && !R::state(A::DeletePermanently, context, request).enabled
+        R::state(A::Restore, context, request).enabled && !R::state(A::DeletePermanently, context, request).enabled
     );
     context.operationsBusy = false;
     test::editEntries(data, [&](auto& entries) { entries[0].setTrash(std::nullopt); });
@@ -584,6 +590,12 @@ namespace {
       TEST_CHECK(R::state(action, context, request).enabled);
     }
     TEST_CHECK(R::openAction(context, request) == A::BrowseArchive);
+    context.operationsBusy = true;
+    TEST_CHECK(R::state(A::ExtractHere, context, request).enabled && R::state(A::ExtractTo, context, request).enabled);
+    TEST_CHECK(
+        !R::state(A::BrowseArchive, context, request).enabled && !R::state(A::Compress, context, request).enabled
+    );
+    context.operationsBusy = false;
     // A program runs as the file it stands for; scripts work on a folder, so they stay in the file's own one.
     test::editEntries(data, [&](auto& entries) {
       entries[0].setShortcutTarget(luciole::Location::fromPath("/tmp/elsewhere/tool.sh"));
@@ -605,9 +617,6 @@ namespace {
     TEST_CHECK(model.select(1));
     request = R::capture(context);
     TEST_CHECK(!R::state(A::RunProgram, context, request).enabled);
-    context.operationsBusy = true;
-    TEST_CHECK(!R::state(A::ExtractHere, context, request).enabled);
-    context.operationsBusy = false;
     // One write at a time: list edits wait for the previous one.
     context.canEditRecent = false;
     TEST_CHECK(!R::state(A::RemoveFromRecent, context, request).enabled);
@@ -937,6 +946,7 @@ namespace {
     c.browseArchives = true;
     c.operationsBusy = true;
     TEST_CHECK(!R::state(A::BrowseArchive, c, request).enabled && !R::state(A::Compress, c, request).enabled);
+    TEST_CHECK(R::state(A::ExtractHere, c, request).enabled && R::state(A::ExtractTo, c, request).enabled);
     // A running job refuses Browse Archive instead of letting Open fall back to another application.
     TEST_CHECK(R::openAction(c, request) == A::BrowseArchive);
     c.operationsBusy = false;
@@ -986,7 +996,7 @@ namespace {
     TEST_CHECK(R::state(A::ExtractHere, context, request).enabled && R::state(A::ExtractTo, context, request).enabled);
     TEST_CHECK(!R::state(A::BrowseArchive, context, request).enabled);
     context.operationsBusy = true;
-    TEST_CHECK(!R::state(A::ExtractHere, context, request).enabled);
+    TEST_CHECK(R::state(A::ExtractHere, context, request).enabled && R::state(A::ExtractTo, context, request).enabled);
     context.operationsBusy = false;
     context.chooser = true;
     TEST_CHECK(!R::state(A::ExtractTo, context, request).enabled);
@@ -1135,7 +1145,9 @@ namespace {
     TEST_CHECK(request.targets.size() == 2 && R::state(A::Trash, context, request).enabled);
     TEST_CHECK(R::state(A::DeletePermanently, context, request).enabled);
     context.operationsBusy = true;
-    TEST_CHECK(!R::state(A::Trash, context, request).enabled);
+    TEST_CHECK(
+        R::state(A::Trash, context, request).enabled && !R::state(A::DeletePermanently, context, request).enabled
+    );
     context.operationsBusy = false;
     context.query = "different";
     TEST_CHECK(!R::state(A::Trash, context, request).enabled);

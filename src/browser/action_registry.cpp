@@ -31,15 +31,11 @@ namespace {
     return status == luciole::DirectoryStatus::Ready || status == luciole::DirectoryStatus::Loading;
   }
   bool native(const R& r) { return r.folder && r.folder->nativePath().has_value(); }
-  State writable(const C& c) {
-    if (c.operationsBusy) {
-      return unavailable("actions.operation.busy");
-    }
-    if (c.model.snapshot().metadata.filesystem.readOnly == true) {
-      return unavailable("actions.folder.read-only");
-    }
-    return {};
+  // Enough for an action that waits in the page's queue while a job runs; the others need writable().
+  State queueable(const C& c) {
+    return require(c.model.snapshot().metadata.filesystem.readOnly != true, "actions.folder.read-only");
   }
+  State writable(const C& c) { return c.operationsBusy ? unavailable("actions.operation.busy") : queueable(c); }
   State openFolder(const C& c, const R&) {
     return require(c.model.snapshot().location.has_value(), "actions.folder.needs-open");
   }
@@ -111,10 +107,11 @@ namespace {
     if (c.model.snapshot().metadata.access.write == false || c.model.snapshot().metadata.filesystem.readOnly == true) {
       return unavailable("actions.folder.write-not-permitted");
     }
-    return writable(c);
+    // An image is saved through the create dialog, which does not queue.
+    return c.clipboardHasFiles ? queueable(c) : writable(c);
   }
   State renameOrTrash(const C& c, const R& r, bool rename) {
-    if (const auto state = writable(c); !state.enabled) {
+    if (const auto state = rename ? writable(c) : queueable(c); !state.enabled) {
       return state;
     }
     if (rename && !single(r)) {
@@ -163,7 +160,7 @@ namespace {
     return {};
   }
   State trashItems(const C& c, const R& r, bool restore) {
-    if (const auto state = writable(c); !state.enabled) {
+    if (const auto state = restore ? queueable(c) : writable(c); !state.enabled) {
       return state;
     }
     if (r.folder != luciole::Location::trash() || !ready(c) || !all(c, r, [](const DirectoryEntry& entry) {
@@ -203,7 +200,7 @@ namespace {
            });
   }
   State archive(const C& c, const R& r, bool compress) {
-    if (c.operationsBusy) {
+    if (compress && c.operationsBusy) {
       return unavailable("actions.operation.busy");
     }
     if (!all(c, r, [](const DirectoryEntry& entry) {
@@ -397,7 +394,7 @@ namespace {
   }
   // In Recent, archive actions judge each item's file, which is what they then read and write beside.
   State recentArchive(A action, const C& c, const R& r) {
-    if (c.operationsBusy) {
+    if (c.operationsBusy && (action == A::Compress || action == A::BrowseArchive)) {
       return unavailable("actions.operation.busy");
     }
     const auto files = [&](bool (*predicate)(const DirectoryEntry&)) {
@@ -816,6 +813,9 @@ namespace {
        .scope = S::Targets,
        .rule =
            [](const C& c, const R& r) {
+             if (c.operationsBusy) {
+               return unavailable("actions.operation.busy");
+             }
              return single(r) ? extract(c, r) : unavailable("actions.archive.needs-one");
            }},
       {.action = A::CreateFolder,

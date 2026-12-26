@@ -283,25 +283,14 @@ std::vector<ContextMenuControlEntry> MenuController::itemMenuEntries(const lucio
     entries.push_back(
         {.id = PasteInto,
          .label = i18n::tr("actions.menu.paste-into-folder"),
-         .enabled = !m_page.operationsBusy()
-             && luciole::transferDestinationSupported(*singleLocation)
-             && luciole::entryAccess(*single).write != false,
+         .enabled =
+             luciole::transferDestinationSupported(*singleLocation) && luciole::entryAccess(*single).write != false,
          .glyph = "clipboard"}
     );
   }
   if (m_page.hasOtherPane()) {
-    entries.push_back(
-        {.id = CopyToOther,
-         .label = i18n::tr("actions.menu.copy-other-pane"),
-         .enabled = !m_page.operationsBusy(),
-         .glyph = "copy"}
-    );
-    entries.push_back(
-        {.id = MoveToOther,
-         .label = i18n::tr("actions.menu.move-other-pane"),
-         .enabled = !m_page.operationsBusy(),
-         .glyph = "arrow-right"}
-    );
+    entries.push_back({.id = CopyToOther, .label = i18n::tr("actions.menu.copy-other-pane"), .glyph = "copy"});
+    entries.push_back({.id = MoveToOther, .label = i18n::tr("actions.menu.move-other-pane"), .glyph = "arrow-right"});
   }
   entries.push_back(
       {.id = CopyLocation, .label = i18n::tr("actions.menu.copy-location"), .hasSubmenu = true, .glyph = "file-text"}
@@ -409,7 +398,7 @@ void MenuController::openFileMenu(std::optional<luciole::EntryId> id, float x, f
       std::move(entries),
       [this, request](int action) {
         if (action == PasteInto) {
-          if (m_page.requestCurrent(request, luciole::ActionScope::Targets) && !m_page.operationsBusy()) {
+          if (m_page.requestCurrent(request, luciole::ActionScope::Targets)) {
             m_transferController.pasteInto(request);
           }
         } else if (action == CopyToOther || action == MoveToOther) {
